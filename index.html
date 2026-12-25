@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Надтай үерхэх үү?</title>
+  <style>
+    :root {
+      --bg-dark: #140d14;
+      --bg-warm: #271322;
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 182, 213, 0.25);
+      --pink: #ff6fae;
+      --pink-bright: #ff94c2;
+      --pink-deep: #c92a76;
+      --text-soft: rgba(255, 236, 245, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, var(--bg-warm), var(--bg-dark) 75%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #fff;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .scene {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      perspective: 1100px;
+    }
+
+    .card {
+      width: min(420px, 92vw);
+      padding: 36px 26px 32px;
+      border-radius: 28px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      text-align: center;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out;
+    }
+
+    .heart-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 18px;
+      transform: translateZ(42px);
+    }
+
+    .heart {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      background: linear-gradient(145deg, #ffa3cb, #ff4d9d 55%, #c21867);
+      transform: rotate(-45deg);
+      border-radius: 16px 6px 16px 6px;
+      box-shadow:
+        0 0 26px rgba(255, 111, 174, 0.75),
+        0 0 58px rgba(255, 77, 157, 0.42),
+        inset -6px -6px 14px rgba(120, 8, 58, 0.45),
+        inset 6px 6px 14px rgba(255, 235, 244, 0.55);
+      animation: heartbeat 1.45s ease-in-out infinite;
+    }
+
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: inherit;
+      box-shadow: inherit;
+    }
+
+    .heart::before {
+      top: -41px;
+      left: 0;
+    }
+
+    .heart::after {
+      left: 41px;
+      top: 0;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: rotate(-45deg) scale(1); }
+      18% { transform: rotate(-45deg) scale(1.14); }
+      34% { transform: rotate(-45deg) scale(0.98); }
+      52% { transform: rotate(-45deg) scale(1.1); }
+    }
+
+    h1.title-3d {
+      font-size: clamp(1.85rem, 6.8vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--pink-bright);
+      transform: translateZ(34px);
+      margin-bottom: 14px;
+      text-shadow:
+        0 1px 0 #e65c9c,
+        0 2px 0 #d6488a,
+        0 3px 0 #c23577,
+        0 4px 0 #a82463,
+        0 8px 18px rgba(255, 111, 174, 0.42),
+        0 0 28px rgba(255, 148, 194, 0.35);
+    }
+
+    .lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 26px;
+      transform: translateZ(18px);
+    }
+
+    .lines p {
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--text-soft);
+      font-weight: 400;
+    }
+
+    .actions {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      min-height: 52px;
+      transform: translateZ(26px);
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    #yesBtn {
+      background: linear-gradient(135deg, #ff7eb6, #e03182);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(224, 49, 130, 0.42);
+    }
+
+    #yesBtn:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    #noBtn {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 236, 245, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .menu-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 1.15rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -360px;
+      width: min(340px, 92vw);
+      height: 100%;
+      z-index: 30;
+      background: rgba(24, 13, 24, 0.96);
+      border-left: 1px solid rgba(255, 182, 213, 0.25);
+      backdrop-filter: blur(18px);
+      padding: 22px 18px;
+      overflow-y: auto;
+      transition: right 0.25s ease;
+    }
+
+    .drawer.open {
+      right: 0;
+    }
+
+    .drawer h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      color: var(--pink-bright);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin-bottom: 6px;
+    }
+
+    .field input[type="password"],
+    .field input[type="text"],
+    .field input[type="number"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    .field input[type="range"] {
+      width: 100%;
+      accent-color: var(--pink);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .small-btn {
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      border-radius: 10px;
+      background: rgba(255, 111, 174, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 111, 174, 0.4);
+    }
+
+    .catalog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .catalog-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 0.8rem;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--pink-bright);
+      min-height: 18px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+
+  <button class="menu-btn" id="menuBtn" aria-label="Цэс">☰</button>
+
+  <aside class="drawer" id="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;">Admin Panel</h2>
+      <button class="small-btn" id="closeDrawerBtn">Хаах</button>
+    </div>
+
+    <div id="pinGate">
+      <div class="field">
+        <label for="pinInput">PIN код (1231)</label>
+        <input type="password" id="pinInput" maxlength="8" placeholder="PIN оруулна уу" />
+      </div>
+      <button class="small-btn" id="unlockBtn" style="width:100%;">Нэвтрэх</button>
+      <div class="status-msg" id="pinMsg"></div>
+    </div>
+
+    <div id="adminControls" class="hidden">
+      <div class="field">
+        <label for="volumeSlider">Volume Control: <span id="volumeLabel">70%</span></label>
+        <input type="range" id="volumeSlider" min="0" max="100" value="70" />
+      </div>
+
+      <div class="field">
+        <label for="mp3Input">MP3 файл нэмэх (IndexedDB)</label>
+        <input type="file" id="mp3Input" accept="audio/mpeg,audio/mp3" />
+      </div>
+
+      <div class="field">
+        <label>Audio Trimmer (секунд)</label>
+        <div class="row-2">
+          <input type="number" id="trimStart" min="0" step="0.5" value="0" placeholder="Эхлэл" />
+          <input type="number" id="trimEnd" min="0" step="0.5" value="0" placeholder="Төгсгөл (0=бүгд)" />
+        </div>
+        <button class="small-btn" id="applyTrimBtn" style="margin-top:8px;width:100%;">Тайралт хадгалах</button>
+      </div>
+
+      <div class="field">
+        <label>Хадгалсан MP3 сан</label>
+        <div class="catalog-list" id="catalogList"></div>
+      </div>
+
+      <div class="field">
+        <label for="webhookInput">Discord Webhook URL</label>
+        <input type="text" id="webhookInput" placeholder="https://discord.com/api/webhooks/..." />
+        <button class="small-btn" id="saveWebhookBtn" style="margin-top:8px;width:100%;">Webhook хадгалах</button>
+      </div>
+
+      <div class="status-msg" id="adminMsg"></div>
+    </div>
+  </aside>
+
+  <main class="scene">
+    <section class="card" id="card">
+      <div class="heart-wrap">
+        <div class="heart" aria-hidden="true"></div>
+      </div>
+
+      <h1 class="title-3d">Надтай үерхэх үү?</h1>
+
+      <div class="lines">
+        <p>Чиний дэргэд байх хамгийн амар амгалан.</p>
+        <p>Өдөр бүрийн жижиг мөчүүдийг хамтдаа бүтээе.</p>
+        <p>Миний зүрхний хариу үргэлж ...</p>
+      </div>
+
+      <div class="actions" id="actions">
+        <button id="yesBtn">Тийм</button>
+        <button id="noBtn">Үгүй</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PIN_CODE = "1231";
+    const DB_NAME = "confession_audio_db";
+    const STORE_NAME = "tracks";
+
+    const card = document.getElementById("card");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const actions = document.getElementById("actions");
+    const menuBtn = document.getElementById("menuBtn");
+    const drawer = document.getElementById("drawer");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const pinInput = document.getElementById("pinInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const pinGate = document.getElementById("pinGate");
+    const adminControls = document.getElementById("adminControls");
+    const pinMsg = document.getElementById("pinMsg");
+    const adminMsg = document.getElementById("adminMsg");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const volumeLabel = document.getElementById("volumeLabel");
+    const mp3Input = document.getElementById("mp3Input");
+    const trimStart = document.getElementById("trimStart");
+    const trimEnd = document.getElementById("trimEnd");
+    const applyTrimBtn = document.getElementById("applyTrimBtn");
+    const catalogList = document.getElementById("catalogList");
+    const webhookInput = document.getElementById("webhookInput");
+    const saveWebhookBtn = document.getElementById("saveWebhookBtn");
+
+    let audioCtx = null;
+    let masterGain = null;
+    let currentSource = null;
+    let currentTrack = null;
+    let trimConfig = {
+      start: Number(localStorage.getItem("trim_start") || 0),
+      end: Number(localStorage.getItem("trim_end") || 0)
+    };
+    trimStart.value = trimConfig.start;
+    trimEnd.value = trimConfig.end;
+
+    let volumePercent = Number(localStorage.getItem("volume_percent") ?? 70);
+    volumeSlider.value = volumePercent;
+    volumeLabel.textContent = volumePercent + "%";
+
+    webhookInput.value = localStorage.getItem("discord_webhook") || "";
+
+    const canvas = document.getElementById("particles");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initParticles() {
+      particles = Array.from({ length: 42 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1.2 + Math.random() * 2.6,
+        vy: 0.25 + Math.random() * 0.65,
+        alpha: 0.2 + Math.random() * 0.55
+      }));
+    }
+
+    function renderParticles() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (const p of particles) {
+        p.y -= p.vy;
+        if (p.y < -10) {
+          p.y = window.innerHeight + 10;
+          p.x = Math.random() * window.innerWidth;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 166, 206, ${p.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(renderParticles);
+    }
+
+    resizeCanvas();
+    initParticles();
+    renderParticles();
+    window.addEventListener("resize", resizeCanvas);
+
+    document.addEventListener("pointermove", (e) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 14;
+      const ny = (e.clientY / window.innerHeight - 0.5) * -14;
+      card.style.transform = `rotateY(${nx}deg) rotateX(${ny}deg)`;
+    });
+
+    function evadeNoButton() {
+      const rect = actions.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+      const maxX = Math.max(20, window.innerWidth - btnRect.width - 24);
+      const maxY = Math.max(20, window.innerHeight - btnRect.height - 24);
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+      noBtn.style.position = "fixed";
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+      noBtn.style.zIndex = "15";
+    }
+
+    noBtn.addEventListener("pointerenter", evadeNoButton);
+    noBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      evadeNoButton();
+    });
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = volumePercent / 100;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playFallbackMelody() {
+      ensureAudioContext();
+      const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 783.99];
+      let t = audioCtx.currentTime + 0.05;
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t + i * 0.22);
+        g.gain.setValueAtTime(0.001, t + i * 0.22);
+        g.gain.exponentialRampToValueAtTime(0.18, t + i * 0.22 + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + i * 0.22 + 0.34);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(t + i * 0.22);
+        osc.stop(t + i * 0.22 + 0.36);
+      });
+    }
+
+    async function playTrackBuffer(arrayBuffer) {
+      ensureAudioContext();
+      if (currentSource) {
+        try { currentSource.stop(); } catch (_) {}
+      }
+      const decoded = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
+      const src = audioCtx.createBufferSource();
+      src.buffer = decoded;
+      src.connect(masterGain);
+      const start = Math.max(0, Number(trimConfig.start) || 0);
+      const end = Number(trimConfig.end) || 0;
+      const duration = end > start ? end - start : undefined;
+      src.start(0, start, duration);
+      currentSource = src;
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function listTracks() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveTrack(name, buffer) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const req = tx.objectStore(STORE_NAME).add({ name, buffer, createdAt: Date.now() });
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function renderCatalog() {
+      const tracks = await listTracks();
+      catalogList.innerHTML = "";
+      if (!tracks.length) {
+        catalogList.innerHTML = '<div class="catalog-item"><span>MP3 хадгалаагүй байна</span></div>';
+        return;
+      }
+      tracks.forEach((t) => {
+        const row = document.createElement("div");
+        row.className = "catalog-item";
+        const span = document.createElement("span");
+        span.textContent = t.name;
+        const btn = document.createElement("button");
+        btn.className = "small-btn";
+        btn.textContent = "Тоглуулах";
+        btn.onclick = () => {
+          currentTrack = t;
+          playTrackBuffer(t.buffer).catch(playFallbackMelody);
+        };
+        row.append(span, btn);
+        catalogList.appendChild(row);
+      });
+    }
+
+    async function sendWebhook(answerText) {
+      const url = localStorage.getItem("discord_webhook");
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: `Хариу: **${answerText}** (Надтай үерхэх үү?)` })
+        });
+      } catch (_) {}
+    }
+
+    yesBtn.addEventListener("click", async () => {
+      noBtn.remove();
+      const msg = document.createElement("p");
+      msg.textContent = "Баярлалаа! Хамтдаа сайхан дурсамжууд бүтээе.";
+      msg.style.color = "#ff94c2";
+      msg.style.fontSize = "1rem";
+      msg.style.fontWeight = "600";
+      actions.innerHTML = "";
+      actions.appendChild(msg);
+
+      const tracks = await listTracks().catch(() => []);
+      if (tracks.length) {
+        const target = currentTrack || tracks[tracks.length - 1];
+        playTrackBuffer(target.buffer).catch(playFallbackMelody);
+      } else {
+        playFallbackMelody();
+      }
+      sendWebhook("Тийм");
+    });
+
+    menuBtn.addEventListener("click", () => drawer.classList.add("open"));
+    closeDrawerBtn.addEventListener("click", () => drawer.classList.remove("open"));
+
+    unlockBtn.addEventListener("click", async () => {
+      if (pinInput.value.trim() === PIN_CODE) {
+        pinGate.classList.add("hidden");
+        adminControls.classList.remove("hidden");
+        pinMsg.textContent = "";
+        await renderCatalog();
+      } else {
+        pinMsg.textContent = "PIN буруу байна.";
+      }
+    });
+
+    volumeSlider.addEventListener("input", () => {
+      volumePercent = Number(volumeSlider.value);
+      volumeLabel.textContent = volumePercent + "%";
+      localStorage.setItem("volume_percent", String(volumePercent));
+      if (masterGain) {
+        masterGain.gain.value = volumePercent / 100;
+      }
+    });
+
+    mp3Input.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      await saveTrack(file.name, buf);
+      adminMsg.textContent = "MP3 хадгалагдлаа: " + file.name;
+      await renderCatalog();
+    });
+
+    applyTrimBtn.addEventListener("click", () => {
+      trimConfig.start = Math.max(0, Number(trimStart.value) || 0);
+      trimConfig.end = Math.max(0, Number(trimEnd.value) || 0);
+      localStorage.setItem("trim_start", String(trimConfig.start));
+      localStorage.setItem("trim_end", String(trimConfig.end));
+      adminMsg.textContent = "Тайралт хадгалагдлаа.";
+    });
+
+    saveWebhookBtn.addEventListener("click", () => {
+      localStorage.setItem("discord_webhook", webhookInput.value.trim());
+      adminMsg.textContent = "Webhook хадгалагдлаа.";
+    });
+  </script>
+</body>
+</html>
